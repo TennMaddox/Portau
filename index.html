@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru" data-deck="hunra">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a0b11">
+<title>Порто</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ночной игорный стол, сдержанно и дорого
+   IDEA: карточный стол казино хунра — латунная рамка и 13 гнёзд под карты
+   PICTURE: сам стол с гнёздами Т…К, карты падают в гнёзда
+   COLOUR and TYPE: бордовое сукно, латунь, бирюзовый акцент; Marcellus + Manrope
+   LAYOUT: соперник сверху, стол по центру, ваша рука и кнопки снизу */
+:root{color-scheme:dark;--bg:#1a0b11;--felt:#4a1426;--felt2:#2a0c17;--gold:#d8b26a;--gold2:#f4dfa6;--teal:#46c7b4;--ink:#f6ead6;--mut:#c4ad95;--card:#fbf5e9;--red:#c0263c;--blk:#1f1b24;--bad:#ff8a7a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,var(--felt) 0%,var(--felt2) 62%,var(--bg) 100%) fixed;color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+#app{max-width:980px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{font:400 28px/1 Marcellus,serif;margin:0;color:var(--gold2);letter-spacing:.02em;flex:1}
+button{font:600 15px/1.1 Manrope,system-ui,sans-serif;color:var(--ink);background:#ffffff14;border:1px solid #d8b26a55;border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+button.main{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1208;border:0;font-weight:800}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#0000002e;border:1px solid #d8b26a2e}
+.pl.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+.pl .nm{font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .sc{font:400 30px/1 Marcellus,serif;color:var(--gold2);font-variant-numeric:tabular-nums}
+.pl .sw{font-size:13px;color:var(--mut);white-space:nowrap}
+.backs{display:flex;gap:3px}
+.backs span{width:16px;height:23px;border-radius:3px;background:repeating-linear-gradient(45deg,#7a2238 0 3px,#5b1729 3px 6px);border:1px solid var(--gold)}
+.table{position:relative;padding:14px 10px 12px;border-radius:22px;background:radial-gradient(90% 120% at 50% 0%,#5e1a30,#360f1d);border:2px solid var(--gold);box-shadow:0 0 0 5px #00000040,0 0 0 6px #d8b26a55,0 18px 40px #00000080 inset}
+#board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+@media(min-width:760px){#board{grid-template-columns:repeat(13,minmax(0,1fr))}}
+.slot{position:relative;aspect-ratio:5/7;border-radius:8px;border:1.5px dashed #d8b26a66;display:grid;place-items:center;color:#d8b26a99;font:400 clamp(16px,4.6vw,22px)/1 Marcellus,serif;background:#00000026;padding:0;min-height:0}
+.slot .pt{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font:800 11px/1 Manrope,sans-serif;color:var(--mut);opacity:.75}
+.slot.t{border:2px solid var(--teal);color:var(--ink);background:#46c7b422;cursor:pointer;animation:glow 1.2s ease-in-out infinite alternate}
+.slot.t .pt{color:var(--teal);opacity:1;font-size:13px}
+.slot.st{border:2px solid var(--gold2)}
+@keyframes glow{to{box-shadow:0 0 14px #46c7b488}}
+.slot>.card{position:absolute;inset:0;width:100%;height:100%}
+.slot.st>.card{outline:3px solid var(--teal);outline-offset:1px}
+.slot .tag{position:absolute;top:-8px;right:-6px;z-index:2;background:var(--teal);color:#062320;border-radius:10px;padding:2px 6px;font:800 11px/1.2 Manrope,sans-serif}
+[data-deck=hunra]{--cf:linear-gradient(165deg,#4b1424,#2c0a15);--ci1:#f1d48e;--ci2:#eaa17c;--cfr:#d8b26a80;--jb:linear-gradient(165deg,#12403b,#0a2220);--ji:#f4dfa6;--ce:#d8b26a}
+[data-deck=tau]{--cf:linear-gradient(165deg,#ffffff,#e9f1ef);--ci1:#203d63;--ci2:#14897a;--cfr:#a7cfc8;--jb:linear-gradient(165deg,#25466f,#162b47);--ji:#e8f4f1;--ce:#cfe3df}
+[data-deck=abyss]{--cf:linear-gradient(165deg,#252c3d,#141925);--ci1:#ece5d6;--ci2:#e0915c;--cfr:#e0915c66;--jb:linear-gradient(165deg,#e8a06c,#b8673a);--ji:#141925;--ce:#5a6378}
+[data-deck=classic]{--cf:linear-gradient(165deg,#fffdf7,#f6eedd);--ci1:#1f1b24;--ci2:#c0263c;--cfr:#d6c29d;--jb:linear-gradient(165deg,#173b39,#0f2422);--ji:#f4dfa6;--ce:#c9b38f}
+.card{position:relative;border-radius:9px;background:var(--cf);color:var(--ci1);border:1.5px solid var(--ce);box-shadow:0 2px 0 #00000040,0 6px 14px #00000059;overflow:hidden;padding:0}
+.card::before{content:'';position:absolute;inset:7%;border:1px solid var(--cfr);border-radius:5px;pointer-events:none}
+.card.s1,.card.s3{color:var(--ci2)}
+.card b{position:absolute;z-index:1;font:400 clamp(13px,3.8vw,20px)/1 Marcellus,serif;padding:1px 2px;border-radius:3px}
+.card .c1{top:4%;left:6%}.card .c2{bottom:4%;right:6%;transform:rotate(180deg)}
+.card i{position:absolute;inset:0;display:grid;place-items:center}
+.card i svg{width:48%;height:auto;fill:currentColor;filter:drop-shadow(0 1px 0 #00000030)}
+.card.jk{background:var(--jb);color:var(--ji)}
+.card.jk i svg{width:58%}
+.card.jk .jl{position:absolute;left:0;right:0;bottom:9%;text-align:center;font:800 clamp(8px,2.2vw,11px)/1 Manrope,sans-serif;letter-spacing:.06em}
+.slot .card .c2,.opph .card .c2,.slot .card .jl,.opph .card .jl{display:none}
+.slot .card b{font-size:clamp(11px,3vw,16px)}
+.slot .card i svg{width:52%;margin-top:12%}
+.decks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.dk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;background:#0000002e}
+.dk.on{border:2px solid var(--teal);background:#46c7b41a}
+.dk .card{width:min(100%,60px);aspect-ratio:5/7}
+.dk span{font-size:13px;font-weight:800}
+.dk small{display:flex;gap:2px;color:var(--mut)}
+.dk small svg{width:13px;height:13px;fill:currentColor}
+.drop{animation:drop .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes drop{from{transform:translateY(-30px) scale(1.15);opacity:0}}
+.last{outline:2px solid var(--gold2);outline-offset:2px}
+.msg{min-height:40px;text-align:center;font-size:15px;color:var(--ink);padding:4px 8px;display:grid;place-items:center;text-wrap:balance}
+.msg:empty{display:none}
+.msg em{font-style:normal;color:var(--teal);font-weight:800}
+.hand{display:flex;justify-content:center;gap:clamp(8px,2.5vw,16px);padding:10px 0 4px;min-height:calc(min(22vw,104px)*1.4 + 14px)}
+.hand .card{width:min(22vw,104px);aspect-ratio:5/7;border:0;padding:0;cursor:pointer;transition:transform .15s}
+.hand .card b{font-size:clamp(17px,5vw,26px)}
+.hand .card.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--teal),0 14px 24px #00000080}
+.opph{display:flex;gap:4px}
+.opph .card{width:clamp(30px,8.5vw,44px);aspect-ratio:5/7}
+.opph .card b{font-size:clamp(9px,2.6vw,13px)}
+.opph .card i svg{margin-top:16%}
+.opph .card.dead,.hand .card.dead{filter:saturate(.3) brightness(.78)}
+.hand .card .nw{position:absolute;z-index:2;top:-1px;left:50%;transform:translateX(-50%);background:var(--teal);color:#062320;border-radius:0 0 6px 6px;padding:2px 6px;font:800 10px/1 Manrope,sans-serif}
+.hand.off .card{cursor:default}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zone{display:flex;flex-direction:column;gap:8px}
+.zone.far{flex-direction:column-reverse}
+.zone.far .hand{min-height:0;padding:0}
+.zone.far .hand .card{width:min(15vw,66px)}
+.zone.far .hand .card b{font-size:clamp(12px,3.4vw,18px)}
+.ov{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#12060bdd;backdrop-filter:blur(4px)}
+.ov.show{display:grid}
+.box{width:min(520px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,#4a1426,#2a0c17);border:2px solid var(--gold);border-radius:20px;padding:22px 20px;box-shadow:0 20px 60px #000}
+.box h2{font:400 34px/1.05 Marcellus,serif;margin:0 0 8px;color:var(--gold2)}
+.box h3{font:400 20px/1.2 Marcellus,serif;margin:18px 0 4px;color:var(--gold2)}
+.box p,.box li{color:var(--ink);font-size:16px}
+.box ul{padding-left:20px;margin:6px 0}
+.box .mut{color:var(--mut);font-size:14px}
+.stackb{display:grid;gap:10px;margin-top:16px}
+.hero{display:flex;justify-content:center;gap:6px;margin:8px 0 14px}
+.hero .card{width:54px;aspect-ratio:5/7}
+.hero .card:nth-child(1){transform:rotate(-12deg) translateY(6px)}.hero .card:nth-child(3){transform:rotate(12deg) translateY(6px)}
+.ex{font:600 15px/1.6 ui-monospace,Menlo,monospace;background:#00000040;border-radius:10px;padding:8px 10px;color:var(--gold2);overflow-x:auto;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><h1>Порто</h1><button id="bRules">Правила</button><button id="bMenu">Меню</button></div>
+  <div class="zone far" id="z1"></div>
+  <div class="table"><div id="board"></div></div>
+  <div class="zone" id="z0"></div>
+</div>
+
+<div class="ov show" id="ovMenu"><div class="box">
+  <div class="hero" id="hero"></div>
+  <h2>Порто</h2>
+  <p>Карточная игра на двоих. Заполняйте гнёзда от туза до короля и набирайте очки за удачные места.</p>
+  <div class="stackb">
+    <button class="main" id="bBot">Играть против бота</button>
+    <button id="bDuo">Вдвоём на одном телефоне</button>
+    <button id="bRules2">Как играть</button>
+  </div>
+  <h3>Колода</h3>
+  <div class="decks" id="decks"></div>
+  <p class="mut" id="stats"></p>
+</div></div>
+
+<div class="ov" id="ovRules"><div class="box">
+  <h2>Правила</h2>
+  <p>Двое игроков по очереди заполняют 13 гнёзд стола: Т, 2–10, В, Д, К. Карта кладётся только в своё гнездо. Партия начинается со случайной карты на столе. Побеждает тот, у кого больше очков, когда все гнёзда заполнены.</p>
+  <h3>Очки за карту</h3>
+  <ul>
+    <li><b>2</b> — карта не стоит между двумя картами.</li>
+    <li><b>4</b> — между двумя картами, но пустых гнёзд слева и справа разное число.</li>
+    <li><b>7</b> — между двумя картами на равном расстоянии.</li>
+  </ul>
+  <div class="ex">_ 2 _ 4 _ _ _ _ 9 _ _ _ К</div>
+  <p class="mut">Туз — 2 очка, 6 — 4 очка (между 4 и 9), валет — 7 очков (между 9 и К), 3 — 7 очков (вплотную между 2 и 4).</p>
+  <h3>Джокеры</h3>
+  <ul>
+    <li>Джокер кладётся в любое свободное гнездо и приносит очки как обычная карта.</li>
+    <li>Если у вас есть карта для гнезда с джокером, можно положить её туда и забрать джокера в руку. За это вы получаете +1 очко, ход завершается.</li>
+  </ul>
+  <h3>Обмен и сброс</h3>
+  <ul>
+    <li>Обмен одной карты на новую из колоды стоит 1 очко. Количество обменов не ограничено, можно несколько за ход. Новую карту можно сразу сыграть, но нельзя обменять в том же ходу.</li>
+    <li>В любой момент своего хода можно сбросить всю руку и взять 4 новые карты — вместо хода, ход переходит сопернику.</li>
+  </ul>
+  <h3>Колода</h3>
+  <p class="mut">52 карты и 2 джокера, на руке 4 карты, после хода рука добирается до 4. Сброшенные карты замешиваются обратно, когда колода кончается. Этих деталей в официальных правилах нет — они выбраны так, чтобы игра работала.</p>
+  <div class="stackb"><button class="main" id="bRulesOk">Понятно</button></div>
+</div></div>
+
+<div class="ov" id="ovOver"><div class="box" style="text-align:center">
+  <h2 id="overT"></h2>
+  <p id="overP"></p>
+  <div class="stackb"><button class="main" id="bAgain">Ещё партию</button><button id="bToMenu">В меню</button></div>
+</div></div>
+
+<script>
+{
+const RK=['Т','2','3','4','5','6','7','8','9','10','В','Д','К'];
+const SY={
+eye:['M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 3.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z'],
+crown:['M3 18h18l-1.6-10.5-4.6 4.2L12 4.5l-2.8 7.2-4.6-4.2z','M3.5 19.5h17v2h-17z'],
+flame:['M12 1.5c1 4.5 6.5 6.5 6.5 12.5a6.5 6.5 0 0 1-13 0c0-3.2 2-5.4 3.2-7.4.1 2.2 1.1 3.4 2.3 3.6-.4-3.6-.6-6 1-8.7z'],
+key:['M8 3a5.5 5.5 0 1 0 0 11A5.5 5.5 0 1 0 8 3zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5z','M11.8 12.3l1.7-1.7 8.4 8.4-1.7 1.7-1.3-1.3-1.5 1.5-1.6-1.6 1.5-1.5z'],
+moon:['M15.5 2.5A9.8 9.8 0 1 0 21.5 19 8.2 8.2 0 0 1 15.5 2.5z'],
+sun:['M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z','M12 0l1.6 4.5h-3.2zM12 24l-1.6-4.5h3.2zM0 12l4.5-1.6v3.2zM24 12l-4.5 1.6v-3.2zM3.5 3.5l4.3 2-2.3 2.3zM20.5 20.5l-4.3-2 2.3-2.3zM20.5 3.5l-2 4.3-2.3-2.3zM3.5 20.5l2-4.3 2.3 2.3z'],
+star:['M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z'],
+comet:['M15.5 9a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z','M1.5 1.5l12 7.3-2.4 2.4zM6.5.5l8.6 7.1-1.2 1.4zM.5 6.5l7.1 8.6 1.4-1.2z'],
+wave:['M1 11c3-4.5 5.5-4.5 8 0s5 4.5 7 0 5-4.5 7 0v3c-2-4.5-5-4.5-7 0s-5 4.5-7 0-5-4.5-8 0z','M1 17c3-4.5 5.5-4.5 8 0s5 4.5 7 0 5-4.5 7 0v3c-2-4.5-5-4.5-7 0s-5 4.5-7 0-5-4.5-8 0z'],
+drop:['M12 1.5C9 7 4.8 10.8 4.8 15.2a7.2 7.2 0 0 0 14.4 0C19.2 10.8 15 7 12 1.5z'],
+ring:['M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19zm0 4.5a5 5 0 1 1 0 10 5 5 0 1 1 0-10z'],
+crystal:['M12 .5l7.5 7.5L12 23.5 4.5 8zm0 3.5L8 8h8z'],
+flower:['M12 2.5a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 1 1 0-8.6z','M12 12.9a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 1 1 0-8.6z','M2.5 12a4.3 4.3 0 1 1 8.6 0 4.3 4.3 0 1 1-8.6 0z','M12.9 12a4.3 4.3 0 1 1 8.6 0 4.3 4.3 0 1 1-8.6 0z'],
+shield:['M12 1.5l8.5 3.2v6.3c0 6.2-4.2 9.6-8.5 11.5-4.3-1.9-8.5-5.3-8.5-11.5V4.7zm0 4L7 7.4v3.8c0 3.6 2.2 5.8 5 7.2z'],
+bell:['M12 1.5a2 2 0 0 1 2 2c3.2 1 5 4 5 8.2v4.1l2.2 2.4H2.8L5 15.8v-4.1C5 7.5 6.8 4.5 10 3.5a2 2 0 0 1 2-2z','M9.3 19.6h5.4a2.7 2.7 0 0 1-5.4 0z'],
+leaf:['M21 2.5C9.5 2.5 3.5 8.5 3.5 16c0 2 .5 3.8 1.1 5.5l1.6-1C7 13.6 12 9.4 17.2 7.2 12.2 10.4 9.3 14.6 8.2 19.8 17 20 21 13.6 21 2.5z'],
+burst:['M12 0l2.4 7.2 6.8-3.4-3.4 6.8L24 12l-7.2 2.4 3.4 6.8-6.8-3.4L12 24l-2.4-7.2-6.8 3.4 3.4-6.8L0 12l7.2-2.4-3.4-6.8 6.8 3.4z'],
+mask:['M2 6c3-1.5 6.5-1.5 10 0 3.5-1.5 7-1.5 10 0 0 7-3 12-7.5 12-1.4 0-2.1-1.4-2.5-3-.4 1.6-1.1 3-2.5 3C5 18 2 13 2 6zm4.5 4.2c1 1 2.6 1.1 3.6.2-1-1-2.6-1.1-3.6-.2zm7.4.2c1 .9 2.6.8 3.6-.2-1-.9-2.6-.8-3.6.2z']
+};
+const DECKS={
+ hunra:{n:'Хунра',s:['eye','crown','flame','key'],j:'mask'},
+ tau:{n:'Тау',s:['moon','sun','star','comet'],j:'burst'},
+ abyss:{n:'Бездна',s:['wave','drop','ring','crystal'],j:'eye'},
+ classic:{n:'Салон',s:['flower','shield','bell','leaf'],j:'burst'}
+};
+let deck='hunra';
+try{deck=localStorage.getItem('porto-deck')||deck}catch(e){}
+if(!DECKS[deck])deck='hunra';
+const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SY[n].map(d=>`<path fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
+const $=s=>document.querySelector(s);
+let G=null,mode='bot',starter=0,stats={w:0,l:0,d:0};
+try{stats=JSON.parse(localStorage.getItem('porto-stats'))||stats}catch(e){}
+const saveStats=()=>{try{localStorage.setItem('porto-stats',JSON.stringify(stats))}catch(e){}};
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function newDeck(){const d=[];let id=0;for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({id:id++,r,s});d.push({id:id++,r:0,s:-1},{id:id++,r:0,s:-1});return shuffle(d)}
+function draw(){if(!G.deck.length){G.deck=shuffle(G.disc);G.disc=[]}return G.deck.pop()}
+function score(b,i){let L=-1,R=-1;for(let k=i-1;k>=0;k--)if(b[k]){L=k;break}for(let k=i+1;k<13;k++)if(b[k]){R=k;break}if(L<0||R<0)return 2;return i-L===R-i?7:4}
+const nameOf=c=>c.r===0?'джокер':RK[c.r-1];
+function cardHTML(c,cls='',tag='div',extra='',dk=deck){
+  const D=DECKS[dk],x=dk===deck?'':` data-deck="${dk}"`;
+  if(c.r===0)return `<${tag} class="card jk ${cls}"${x} ${extra}><i>${svg(D.j)}</i><span class="jl">ДЖОКЕР</span></${tag}>`;
+  const r=RK[c.r-1];
+  return `<${tag} class="card s${c.s} ${cls}"${x} ${extra}><b class="c1">${r}</b><i>${svg(D.s[c.s])}</i><b class="c2">${r}</b></${tag}>`;
+}
+function plays(p){const o=[];for(const c of p.hand){if(c.r===0)G.board.forEach((x,i)=>{if(!x)o.push({c,i,pts:score(G.board,i)})});else if(!G.board[c.r-1])o.push({c,i:c.r-1,pts:score(G.board,c.r-1)})}return o}
+function steals(p){const o=[];for(const c of p.hand)if(c.r>0){const x=G.board[c.r-1];if(x&&x.r===0)o.push({c,i:c.r-1})}return o}
+const isDead=c=>c.r>0&&G.board[c.r-1]&&G.board[c.r-1].r!==0;
+
+function start(m){
+  mode=m;
+  G={deck:newDeck(),disc:[],board:Array(13).fill(null),cur:starter,fresh:new Set(),sel:null,log:'',over:false,last:-1,anim:-1,
+    p:[{name:m==='bot'?'Вы':'Игрок 1',hand:[],score:0,bot:false},{name:m==='bot'?'Бот':'Игрок 2',hand:[],score:0,bot:m==='bot'}]};
+  let f=G.deck.pop();while(f.r===0){G.deck.unshift(f);f=G.deck.pop()}
+  G.board[f.r-1]=f;G.last=f.r-1;G.anim=f.r-1;
+  for(let k=0;k<4;k++)for(const p of G.p)p.hand.push(draw());
+  G.log=`На столе: ${nameOf(f)}. Первым ходит ${G.p[G.cur].name==='Вы'?'вы':G.p[G.cur].name}.`;
+  starter^=1;
+  $('#app').classList.toggle('duo',m==='duo');
+  ['#ovMenu','#ovOver','#ovRules'].forEach(s=>$(s).classList.remove('show'));
+  beginTurn(true);
+}
+function beginTurn(first){
+  G.fresh=new Set();G.sel=null;
+  const p=G.p[G.cur];
+  render();
+  if(p.bot)setTimeout(botStep,first?1300:900);
+}
+function endTurn(){
+  const p=G.p[G.cur];
+  while(p.hand.length<4)p.hand.push(draw());
+  if(G.board.every(Boolean))return gameOver();
+  G.cur^=1;beginTurn();
+}
+const who=p=>p.name==='Вы'?'Вы':p.name;
+function doPlay(c,i){
+  const p=G.p[G.cur],pts=score(G.board,i);
+  p.hand=p.hand.filter(x=>x!==c);G.board[i]=c;p.score+=pts;G.last=i;G.anim=i;
+  G.log=`${who(p)}: ${nameOf(c)}${c.r===0?' в гнездо '+RK[i]:''} — <em>+${pts}</em>`;
+  endTurn();
+}
+function doSteal(c,i){
+  const p=G.p[G.cur],j=G.board[i];
+  p.hand=p.hand.filter(x=>x!==c);p.hand.push(j);G.board[i]=c;p.score+=1;G.last=i;G.anim=i;
+  G.log=`${who(p)}: ${nameOf(c)} вместо джокера, джокер в руку — <em>+1</em>`;
+  endTurn();
+}
+function doSwap(c){
+  const p=G.p[G.cur];
+  if(G.fresh.has(c.id))return;
+  const k=p.hand.indexOf(c),n=draw();G.disc.push(c);p.hand[k]=n;G.fresh.add(n.id);p.score-=1;G.sel=null;G.anim=-1;
+  G.log=p.bot?`Бот обменял карту — <em>−1</em>`:`Обмен: ${nameOf(c)} → ${nameOf(n)} — <em>−1</em>`;
+  render();
+}
+function doDiscard(){
+  const p=G.p[G.cur];
+  G.disc.push(...p.hand);p.hand=[];for(let k=0;k<4;k++)p.hand.push(draw());G.anim=-1;
+  G.log=`${who(p)}: сброс руки и пропуск хода`;
+  endTurn();
+}
+function gameOver(){
+  G.over=true;render();
+  const [a,b]=G.p;let t;
+  if(a.score===b.score){t='Ничья';if(mode==='bot')stats.d++}
+  else if(mode==='bot'){const w=a.score>b.score;t=w?'Победа!':'Бот победил';w?stats.w++:stats.l++}
+  else t=(a.score>b.score?a:b).name+' побеждает';
+  saveStats();
+  $('#overT').textContent=t;$('#overP').textContent=`${a.name}: ${a.score} · ${b.name}: ${b.score}`;
+  setTimeout(()=>$('#ovOver').classList.add('show'),700);
+}
+
+/* ---------- бот ---------- */
+function botStep(){
+  if(G.over||!G.p[G.cur].bot)return;
+  const p=G.p[G.cur],ps=plays(p),st=steals(p);
+  const dead=p.hand.filter(c=>isDead(c)&&!G.fresh.has(c.id));
+  if(!ps.length){
+    if(st.length)return doSteal(st[0].c,st[0].i);
+    if(dead.length&&dead.length<=2&&p.score>0){doSwap(dead[0]);return setTimeout(botStep,800)}
+    return doDiscard();
+  }
+  let best=null;
+  for(const m of ps){
+    const b=G.board.slice();b[m.i]=m.c;let th=0;
+    b.forEach((x,j)=>{if(!x)th=Math.max(th,score(b,j))});
+    const v=m.pts-0.45*th-(m.c.r===0?(m.pts===7?0.8:3.5):0);
+    if(!best||v>best.v)best={...m,v};
+  }
+  if(st.length&&best.v<2.5&&best.c.r!==0)return doSteal(st[0].c,st[0].i);
+  if(best.pts<=2&&dead.length&&p.score>=4&&!G.fresh.size){doSwap(dead[0]);return setTimeout(botStep,800)}
+  doPlay(best.c,best.i);
+}
+
+/* ---------- отрисовка ---------- */
+function curSel(){const p=G.p[G.cur];return !G.over&&!p.bot?p.hand.find(c=>c.id===G.sel):null}
+function render(){
+  const sel=curSel();
+  $('#board').innerHTML=G.board.map((x,i)=>{
+    const anim=i===G.anim?' drop':'',last=i===G.last?' last':'';
+    if(x){
+      const steal=sel&&sel.r===i+1&&x.r===0;
+      return `<div class="slot${steal?' st t':''}" data-i="${i}">${cardHTML(x,anim+last)}${steal?`<span class="tag">⇄ +1</span>`:''}</div>`;
+    }
+    const pts=score(G.board,i),tg=sel&&(sel.r===0||sel.r===i+1);
+    return `<div class="slot${tg?' t':''}" data-i="${i}">${RK[i]}<span class="pt">${tg?'+':''}${pts}</span></div>`;
+  }).join('');
+  G.anim=-1;
+  const v=bottomP();renderZone(0,v);renderZone(1,1-v);
+}
+const bottomP=()=>mode==='duo'?G.cur:0;
+function renderZone(zi,pi){
+  const p=G.p[pi],z=$('#z'+zi),active=G.cur===pi&&!G.over,canAct=active&&!p.bot;
+  const sel=canAct?curSel():null;
+  z.className='zone'+(zi===1?' far':'');
+  let m=zi===0?G.log:'';
+  const add=t=>{m+=(m?'<br>':'')+t};
+  if(canAct){
+    const canPlay=plays(p).length>0||steals(p).length>0;
+    if(!canPlay)add('Сыграть нечего — обменяйте карту или сбросьте руку.');
+    else if(!sel)add('Выберите карту в руке.');
+    else if(isDead(sel))add(`Гнездо «${RK[sel.r-1]}» занято — эту карту можно только обменять.`);
+    else add('Нажмите на подсвеченное гнездо.');
+  }else if(active&&p.bot)m='Бот думает…';
+  const cards=p.hand.map(c=>{
+    const cls=(canAct&&c.id===G.sel?'sel ':'')+(isDead(c)?'dead':'');
+    const nw=active&&G.fresh.has(c.id)?'<span class="nw">новая</span>':'';
+    return cardHTML(c,cls,'button',`data-id="${c.id}" aria-label="${nameOf(c)}"`).replace(/<\/button>$/,nw+'</button>');
+  }).join('');
+  z.innerHTML=`<div class="msg">${m}</div>
+<div class="pl${active?' on':''}"><span class="nm">${p.name}${active?(p.bot?' · ходит':' · ваш ход'):''}</span><span class="sc">${p.score}</span></div>
+<div class="hand${canAct?'':' off'}">${cards}</div>
+${zi===1?'':`<div class="acts"><button data-act="swap"${sel&&!G.fresh.has(sel.id)?'':' disabled'}>Обменять · −1</button><button data-act="disc"${canAct?'':' disabled'}>Сброс руки · пас</button></div>`}`;
+}
+
+/* ---------- события ---------- */
+$('#z0').addEventListener('click',e=>{
+  const pi=G?bottomP():0;
+  if(!G||G.over||G.cur!==pi||G.p[pi].bot)return;
+  const b=e.target.closest('[data-id],[data-act]');if(!b)return;
+  const p=G.p[pi];
+  if(b.dataset.id!==undefined){const id=+b.dataset.id;G.sel=G.sel===id?null:id;render();return}
+  if(b.dataset.act==='swap'){const c=p.hand.find(x=>x.id===G.sel);if(c)doSwap(c)}
+  else if(b.dataset.act==='disc')doDiscard();
+});
+$('#board').addEventListener('click',e=>{
+  const s=e.target.closest('.slot.t');if(!s||!G||G.over)return;
+  const p=G.p[G.cur],c=p.hand.find(x=>x.id===G.sel),i=+s.dataset.i;if(!c)return;
+  if(G.board[i]){if(G.board[i].r===0&&c.r===i+1)doSteal(c,i)}else doPlay(c,i);
+});
+const showRules=()=>$('#ovRules').classList.add('show');
+$('#bRules').onclick=showRules;$('#bRules2').onclick=showRules;
+$('#bRulesOk').onclick=()=>$('#ovRules').classList.remove('show');
+const showMenu=()=>{
+  $('#stats').textContent=stats.w+stats.l+stats.d?`Против бота: побед ${stats.w}, поражений ${stats.l}, ничьих ${stats.d}`:'';
+  $('#ovOver').classList.remove('show');$('#ovMenu').classList.add('show');
+};
+$('#bMenu').onclick=showMenu;$('#bToMenu').onclick=showMenu;
+$('#bBot').onclick=()=>start('bot');$('#bDuo').onclick=()=>start('duo');
+$('#bAgain').onclick=()=>start(mode);
+function drawDecks(){
+  document.documentElement.dataset.deck=deck;
+  $('#hero').innerHTML=cardHTML({r:7,s:1})+cardHTML({r:0})+cardHTML({r:13,s:0});
+  $('#decks').innerHTML=Object.entries(DECKS).map(([k,D])=>`<button class="dk${k===deck?' on':''}" data-d="${k}" aria-pressed="${k===deck}">${cardHTML({r:13,s:1},'','div','',k)}<span>${D.n}</span><small>${D.s.map(svg).join('')}</small></button>`).join('');
+}
+$('#decks').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;deck=b.dataset.d;try{localStorage.setItem('porto-deck',deck)}catch(e){}drawDecks();if(G)render()});
+drawDecks();
+/* фон за меню */
+G={deck:[],disc:[],board:Array(13).fill(null),cur:0,fresh:new Set(),sel:null,log:'',over:true,last:-1,anim:-1,p:[{name:'Вы',hand:[],score:0},{name:'Бот',hand:[],score:0,bot:true}]};
+render();showMenu();
+}
+</script>
+</body>
+</html>
